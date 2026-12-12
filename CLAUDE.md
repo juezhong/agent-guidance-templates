@@ -1,3 +1,1 @@
-# CLAUDE.md
-
-Read [AGENTS.md](AGENTS.md) before starting any work.
+@AGENTS.md
