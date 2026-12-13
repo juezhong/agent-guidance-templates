@@ -17,23 +17,26 @@ export npm_config_cache="$WS/.npm-cache"
 export npm_config_store_dir="$WS/.pnpm"
 export TMPDIR="$WS/.tmp"
 export PATH="$UV_TOOL_BIN_DIR:$WS/tools/bin:$PATH"
+
+. "$WS/.venv/bin/activate"
 EOF
 
 mkdir -p .uv/cache .uv/tools .uv/bin .uv/python \
          .nvm .npm-cache .pnpm tools/bin .tmp
 
-. ./env.sh
 if [ ! -x .venv/bin/python ]; then
-  # 建 venv 这一步临时放开解释器安装目录：uv 才能看到你已装的全局解释器
-  # （如 3.12）直接复用，不触发下载；之后的新解释器仍装进 .uv/python。
-  env -u UV_PYTHON_INSTALL_DIR uv venv .venv
+  # 只为这一条命令指定仓库内缓存与临时目录，避免写到仓库外；
+  # 临时放开解释器安装目录，让 uv 复用已装的全局解释器，不触发下载。
+  env -u UV_PYTHON_INSTALL_DIR \
+      UV_CACHE_DIR="$PWD/.uv/cache" \
+      TMPDIR="$PWD/.tmp" \
+      uv venv .venv
 fi
-. .venv/bin/activate
 
-printf 'WS         %s\n' "$WS"
-printf 'python     %s  %s\n' "$(python -V 2>&1)" "$(command -v python)"
+printf 'WS         %s\n' "$PWD"
+printf 'python     %s  %s\n' "$("$PWD/.venv/bin/python" -V 2>&1)" "$PWD/.venv/bin/python"
 printf 'node       %s\n' "$(node -v)"
 printf 'npm        %s\n' "$(npm -v)"
-printf 'uv cache   %s\n' "$UV_CACHE_DIR"
-printf 'uv python  %s\n' "$UV_PYTHON_INSTALL_DIR"
-printf 'TMPDIR     %s\n' "$TMPDIR"
+printf 'uv cache   %s\n' "$PWD/.uv/cache"
+printf 'uv python  %s\n' "$PWD/.uv/python"
+printf 'TMPDIR     %s\n' "$PWD/.tmp"

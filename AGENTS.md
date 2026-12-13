@@ -17,7 +17,7 @@
 
 解释器：建 venv 时复用 uv 已装的全局解释器（如 3.12）；`uv python install` 等新下载落在 `.uv/python/`。
 
-之后每条需要环境的命令前先 `. ./env.sh`（shell 状态不跨命令保留）。Python 包一律 `uv pip install <pkg>`。
+之后 shell 状态不跨命令保留，**每条 Bash 命令都必须以 `. ./env.sh && ` 开头**。需要 Python 时用 `python`，不用 `python3`；Python 包一律 `uv pip install <pkg>`。环境只靠这条前缀，不用 hook 或 `~/.zshenv`。
 
 ## Node 环境
 
@@ -44,3 +44,4 @@ node / npm 已在 PATH，直接用。
 3. 缓存与工具：都落在 `.uv/`、`.nvm/`、`.npm-cache/`、`.pnpm/`、`tools/`？
 4. 临时文件：只写在 `$TMPDIR`，且不再需要的已清理？
 5. 产出：放在根目录下本任务自己的文件夹？
+6. 命令前缀：每条 Bash 命令都以 `. ./env.sh &&` 开头，且没有裸 `python3`？
